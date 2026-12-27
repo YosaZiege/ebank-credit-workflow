@@ -64,6 +64,14 @@ function tool(token, name, args) {
 }
 
 test('credit demo: PKCE, two channels, roles, restart, replay and Telegram status', { timeout: 180000 }, async (t) => {
+  await until(async () => {
+    const [frontend, oidc, api] = await Promise.all([
+      fetch('http://localhost:4200/credits', { signal: AbortSignal.timeout(2000) }),
+      fetch('http://localhost:8080/realms/ebank/.well-known/openid-configuration', { signal: AbortSignal.timeout(2000) }),
+      fetch(`${gateway}/api/credit/client/requests`, { signal: AbortSignal.timeout(2000) })
+    ]);
+    return frontend.ok && oidc.ok && api.status === 401;
+  }, 'Angular, Keycloak and the credit gateway must be running before the demo');
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const client = await login(browser, 'client-demo', 'ClientDemo-2026!');
