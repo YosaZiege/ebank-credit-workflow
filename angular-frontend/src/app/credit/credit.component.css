@@ -1,0 +1,13 @@
+.credit-page { max-width: 1160px; margin: 2rem auto; padding: 0 .5rem; color: #17263c; }
+.credit-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.eyebrow { color: #365d88; font-size: .8rem; letter-spacing: .13em; font-weight: 700; margin: 0; }
+.credit-card { background: #fff; border: 1px solid #dae2ee; border-radius: .75rem; padding: 1.4rem; margin-bottom: 1rem; }
+.credit-card h2 { font-size: 1.28rem; margin-bottom: .9rem; }
+.credit-columns, .metrics { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.metrics { margin: 1rem 0 0; }
+.metrics div { background: #eff4fb; padding: .75rem; border-radius: .5rem; }
+.metrics dd { margin: 0; font-size: 1.45rem; font-weight: 700; }
+.credit-status { background: #fff3cd; border-radius: 1em; display: inline-block; color: #614900; padding: .13rem .6rem; white-space: nowrap; }
+.credit-status[data-status="ACCEPTED"] { color: #174d38; background: #d7f3e6; }
+.credit-status[data-status="REFUSED"] { color: #802538; background: #ffe3e9; }
+.notification + .notification { border-top: 1px solid #dae2ee; margin-top: .7rem; padding-top: .7rem; }

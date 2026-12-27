@@ -5,5 +5,6 @@ import { BotComponent } from './bot/bot.component';
 export const routes: Routes = [
   { path: 'accounts', component: AccountsComponent },
   { path: 'bot', component: BotComponent },
-  { path: '', redirectTo: 'accounts', pathMatch: 'full' }
+  { path: 'credits', loadComponent: () => import('./credit/credit.component').then(m => m.CreditComponent) },
+  { path: '', redirectTo: 'credits', pathMatch: 'full' }
 ];
