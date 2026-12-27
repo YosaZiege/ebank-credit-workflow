@@ -1,0 +1,38 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "roles": { "realm": [{"name": "client"}, {"name": "advisor"}, {"name": "credit-bot"}] },
+  "clients": [
+    {
+      "clientId": "ebank-angular", "enabled": true, "publicClient": true,
+      "protocol": "openid-connect", "standardFlowEnabled": true, "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"], "webOrigins": ["http://localhost:4200"],
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:4200/*"},
+      "protocolMappers": [{
+        "name": "credit-api-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+        "config": {"included.custom.audience": "ebank-credit", "access.token.claim": "true", "id.token.claim": "false"}
+      }]
+    },
+    {
+      "clientId": "credit-telegram", "enabled": true, "publicClient": false,
+      "protocol": "openid-connect", "clientAuthenticatorType": "client-secret", "secret": "${CREDIT_BOT_SECRET}",
+      "standardFlowEnabled": false, "directAccessGrantsEnabled": false, "serviceAccountsEnabled": true,
+      "protocolMappers": [{
+        "name": "credit-api-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+        "config": {"included.custom.audience": "ebank-credit", "access.token.claim": "true", "id.token.claim": "false"}
+      }]
+    }
+  ],
+  "users": [
+    {"username": "client-demo", "enabled": true, "firstName": "Client", "lastName": "Démo", "email": "client@example.test",
+      "realmRoles": ["client"], "credentials": [{"type": "password", "value": "ClientDemo-2026!", "temporary": false}]},
+    {"username": "autre-client", "enabled": true, "firstName": "Autre", "lastName": "Client", "email": "autre@example.test",
+      "realmRoles": ["client"], "credentials": [{"type": "password", "value": "AutreDemo-2026!", "temporary": false}]},
+    {"username": "conseiller-demo", "enabled": true, "firstName": "Conseiller", "lastName": "Démo", "email": "conseiller@example.test",
+      "realmRoles": ["advisor"], "credentials": [{"type": "password", "value": "ConseillerDemo-2026!", "temporary": false}]},
+    {"username": "service-account-credit-telegram", "enabled": true, "serviceAccountClientId": "credit-telegram",
+      "realmRoles": ["credit-bot"]}
+  ]
+}

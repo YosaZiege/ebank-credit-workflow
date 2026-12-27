@@ -1,3 +1,8 @@
+x-credit-runtime: &credit-runtime
+  OIDC_ISSUER: http://localhost:8080/realms/ebank
+  OIDC_JWKS: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+  KAFKA_BOOTSTRAP: kafka:29092
+
 services:
   discovery-service:
     build:
@@ -40,6 +45,8 @@ services:
       - "127.0.0.1:9999:9999"
     environment:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka
+      CREDIT_SERVICE_URL: http://credit-service:8084
+      NOTIFICATION_SERVICE_URL: http://credit-notifications:8085
     depends_on:
       - discovery-service
 
@@ -61,3 +68,85 @@ services:
       - discovery-service
       - customer-service
       - ebank-service
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: [start-dev, --import-realm, --hostname=http://localhost:8080]
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      CREDIT_BOT_SECRET: ${CREDIT_BOT_SECRET:-local-demo-only-change-me}
+    volumes:
+      - ./infra/keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
+      - keycloak-data:/opt/keycloak/data/h2
+
+  kafka:
+    image: apache/kafka:3.8.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: [CMD, /opt/kafka/bin/kafka-topics.sh, --bootstrap-server, kafka:29092, --list]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  credit-service:
+    build:
+      context: .
+      dockerfile: infra/Credit.Dockerfile
+      args: {MODULE: credit-service}
+    environment:
+      <<: *credit-runtime
+    volumes:
+      - credit-data:/app/data
+    depends_on:
+      kafka: {condition: service_healthy}
+      keycloak: {condition: service_started}
+
+  credit-notifications:
+    build:
+      context: .
+      dockerfile: infra/Credit.Dockerfile
+      args: {MODULE: credit-notifications}
+    environment:
+      <<: *credit-runtime
+    volumes:
+      - notification-data:/app/data
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  credit-telegram:
+    profiles: [telegram]
+    build:
+      context: .
+      dockerfile: infra/Credit.Dockerfile
+      args: {MODULE: credit-telegram}
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      CREDIT_BOT_SECRET: ${CREDIT_BOT_SECRET:-local-demo-only-change-me}
+      CREDIT_MCP_URL: http://credit-service:8084
+      CREDIT_TOKEN_URL: http://keycloak:8080/realms/ebank/protocol/openid-connect/token
+    depends_on:
+      - keycloak
+      - credit-service
+
+volumes:
+  keycloak-data:
+  kafka-data:
+  credit-data:
+  notification-data:
