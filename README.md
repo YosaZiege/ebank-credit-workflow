@@ -78,3 +78,9 @@ npm run test:credit:e2e
 Le scénario Playwright effectue la connexion Keycloak, le dépôt Angular, les appels MCP avec un expéditeur Telegram fictif, les contrôles de rôles et le rejeu Kafka. Il ajoute des données fictives au jeu local. Si le secret du client confidentiel a été personnalisé, fournir `CREDIT_BOT_SECRET` au processus du test. Le transport Telegram public se démontre manuellement avec le bot configuré ci-dessus.
 
 Captures d’exemple : [espace client](docs/screenshots/espace-client.png) · [tableau conseiller](docs/screenshots/tableau-conseiller.png). Pour les régénérer, exécuter `CREDIT_SCREENSHOTS=1 npm run test:credit:e2e` sur des données fictives.
+
+### Dépannage
+
+- **La connexion ne s’ouvre pas :** vérifier que <http://localhost:8080/realms/ebank/.well-known/openid-configuration> renvoie du JSON, puis recharger Angular.
+- **La passerelle renvoie une erreur après la recréation d’un service :** quand `docker compose ps` indique que le service est démarré, exécuter `docker compose restart gateway-service` pour renouveler la résolution de son adresse.
+- **La notification tarde à apparaître :** actualiser l’espace client et vérifier le retard de consommation avec `docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:29092 --describe --group credit-notifications-v1`.
