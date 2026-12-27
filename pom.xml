@@ -24,6 +24,7 @@
         <module>credit-contract</module>
         <module>credit-service</module>
         <module>credit-notifications</module>
+        <module>credit-telegram</module>
     </modules>
 
     <properties>

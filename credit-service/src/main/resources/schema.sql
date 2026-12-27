@@ -20,3 +20,13 @@ CREATE TABLE IF NOT EXISTS credit_outbox (
     reference VARCHAR(40) NOT NULL,
     payload VARCHAR(4000) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS telegram_link_code (
+    code_hash CHAR(64) PRIMARY KEY,
+    customer_id VARCHAR(128) NOT NULL UNIQUE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS telegram_identity (
+    telegram_id BIGINT PRIMARY KEY,
+    customer_id VARCHAR(128) NOT NULL UNIQUE
+);

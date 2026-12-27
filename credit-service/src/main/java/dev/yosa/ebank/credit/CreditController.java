@@ -12,7 +12,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/credit")
 class CreditController {
     private final Credits credits;
-    CreditController(Credits credits) { this.credits = credits; }
+    private final TelegramLinks links;
+    CreditController(Credits credits, TelegramLinks links) { this.credits = credits; this.links = links; }
+
+    @PostMapping("/client/telegram-link")
+    @ResponseStatus(HttpStatus.CREATED)
+    TelegramLinks.LinkCode telegramLink(@AuthenticationPrincipal Jwt actor) { return links.issue(actor.getSubject()); }
 
     @PostMapping("/client/requests")
     @ResponseStatus(HttpStatus.CREATED)
