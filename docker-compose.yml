@@ -8,7 +8,6 @@ services:
     build:
       context: .
       dockerfile: discovery-service/Dockerfile
-    container_name: discovery-service
     ports:
       - "127.0.0.1:8761:8761"
 
@@ -16,7 +15,6 @@ services:
     build:
       context: .
       dockerfile: customer-service/Dockerfile
-    container_name: customer-service
     ports:
       - "127.0.0.1:8081:8081"
     environment:
@@ -28,7 +26,6 @@ services:
     build:
       context: .
       dockerfile: ebank-service/Dockerfile
-    container_name: ebank-service
     ports:
       - "127.0.0.1:8082:8082"
     environment:
@@ -40,7 +37,6 @@ services:
     build:
       context: .
       dockerfile: gateway-service/Dockerfile
-    container_name: gateway-service
     ports:
       - "127.0.0.1:9999:9999"
     environment:
@@ -55,7 +51,6 @@ services:
     build:
       context: .
       dockerfile: ebank-bot/Dockerfile
-    container_name: ebank-bot
     ports:
       - "127.0.0.1:8083:8083"
     env_file:

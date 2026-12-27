@@ -1,6 +1,7 @@
 package dev.yosa.ebank.credit;
 
 import dev.yosa.ebank.contract.CreditJwt;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +23,7 @@ public class CreditApplication {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/credit/advisor/**").hasRole("advisor")
                         .requestMatchers("/api/credit/client/**").hasRole("client")
                         .requestMatchers("/mcp").hasRole("credit-bot")
