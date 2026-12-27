@@ -23,6 +23,7 @@
         <module>ebank-bot</module>
         <module>credit-contract</module>
         <module>credit-service</module>
+        <module>credit-notifications</module>
     </modules>
 
     <properties>
