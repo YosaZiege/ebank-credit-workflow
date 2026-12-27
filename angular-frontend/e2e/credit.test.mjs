@@ -95,6 +95,8 @@ test('credit demo: PKCE, two channels, roles, restart, replay and Telegram statu
   assert.equal((await request(bot, mine)).status, 403);
   assert.match(tool(bot, 'link_telegram', { telegramId: 99900123, code }), /associé\.$/);
   assert.match(tool(bot, 'link_telegram', { telegramId: 99900124, code }), /invalide/);
+  const otherCode = await body(await request(other.token, '/api/credit/client/telegram-link', {}), 201);
+  assert.match(tool(bot, 'link_telegram', { telegramId: 99900124, code: otherCode.code }), /associé\.$/);
   const args = { telegramId: 99900123, amount: 27000, durationMonths: 36, confirmationId: crypto.randomUUID() };
   const telegram = tool(bot, 'submit_credit', args);
   assert.ok(telegram.reference);
@@ -125,13 +127,17 @@ test('credit demo: PKCE, two channels, roles, restart, replay and Telegram statu
   assert.equal(updated.accepted, initial.accepted + 1);
   assert.ok(updated.averageDecisionSeconds >= 0);
   assert.match(tool(bot, 'credit_status', { telegramId: 99900123, reference: telegram.reference }), /Acceptée/);
-  assert.doesNotMatch(tool(bot, 'credit_status', { telegramId: 99900124, reference: telegram.reference }), /Acceptée/);
+  assert.equal(tool(bot, 'credit_status', { telegramId: 99900124, reference: telegram.reference }), 'Demande introuvable.');
 
   const inbox = async () => (await body(await request(client.token, '/api/notifications'))).filter(n => n.reference === telegram.reference);
   await until(async () => (await inbox()).length === 1, 'notification after restart');
   const records = spawnSync('docker', ['compose', ...kafka('kafka-console-consumer', '--topic', topic,
     '--from-beginning', '--timeout-ms', '3500', '--property', 'print.key=true')], { encoding: 'utf8', timeout: 20000 }).stdout;
   const line = records.split('\n').find(line => line.startsWith(`${telegram.reference}\t`) && line.includes('"type":"DECIDED"'));
+  for (const ref of [angular.reference, telegram.reference]) {
+    assert.ok(records.split('\n').some(line => line.startsWith(`${ref}\t`) && line.includes('"type":"CREATED"')),
+      'Kafka creation with the reference as the key');
+  }
   assert.ok(line, 'Kafka decision with the reference as the key');
   compose(kafka('kafka-console-producer', '--topic', topic, '--property', 'parse.key=true', '--property', 'key.separator=|'),
     { input: `${line.replace('\t', '|')}\n` });
