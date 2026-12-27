@@ -44,6 +44,12 @@ export class CreditComponent implements OnInit {
 
   ngOnInit() { this.refresh(); }
 
+  clearDates() {
+    this.from = '';
+    this.through = '';
+    this.refresh();
+  }
+
   refresh() {
     if (!this.auth.connected()) return;
     this.error.set('');

@@ -27,6 +27,7 @@
           <label>Du (UTC)<input class="form-control" type="date" name="from" [(ngModel)]="from"></label>
           <label>Au (UTC)<input class="form-control" type="date" name="through" [(ngModel)]="through"></label>
           <button class="btn btn-primary" [disabled]="loading()">Filtrer</button>
+          <button class="btn btn-outline-secondary" type="button" [disabled]="loading() || (!from && !through)" (click)="clearDates()">Effacer les dates</button>
         </form>
         @if (dashboard(); as stats) {
           <dl class="metrics">
